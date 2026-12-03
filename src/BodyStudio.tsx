@@ -36,6 +36,7 @@ export default function BodyStudio() {
   const age = Number(profile.age), height = Number(profile.height), weight = Number(profile.weight);
   const validMetrics = height > 0 && weight > 0 && Number.isFinite(height) && Number.isFinite(weight);
   const bmi = validMetrics ? weight / Math.pow(height / 100, 2) : null;
+  const ageProvided = profile.age.trim().length > 0;
   const isAdult = age >= 18;
   const update = <K extends keyof Profile>(key: K, value: Profile[K]) => setProfile(current => ({ ...current, [key]: value }));
 
@@ -125,6 +126,7 @@ export default function BodyStudio() {
           <div className="bmi-label"><Scale size={14}/> BODY MASS INDEX <span>CALCULATED</span></div>
           <div className="bmi-value">{bmi !== null && Number.isFinite(bmi) ? bmi.toFixed(1) : '—'} <small>kg/m²</small></div>
           {bmi === null ? <div className="bmi-range">Enter height and weight to calculate BMI.</div>
+            : !ageProvided ? <div className="bmi-range">Enter age to interpret BMI correctly.</div>
             : !isAdult ? <div className="bmi-range">For ages 2–19, BMI is interpreted using age- and sex-specific growth percentiles. This number is not classified with adult cutoffs.</div>
             : <div className="bmi-range">{adultBmiLabel(bmi)}</div>}
         </div>
