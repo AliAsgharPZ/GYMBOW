@@ -45,8 +45,15 @@ jobs:
 
       - name: Verify GYMBOW production build
         run: |
-          npm ci
+          npm install --no-audit --no-fund
           npm run build
+
+      - name: Verify generated model set
+        shell: bash
+        run: |
+          count=$(find public/models -maxdepth 1 -type f -name 'gymbow-*.glb' | wc -l)
+          test "$count" -eq 10
+          du -h public/models/gymbow-*.glb
 
       - name: Commit generated models
         shell: bash
