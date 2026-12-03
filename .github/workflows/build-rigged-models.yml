@@ -40,8 +40,9 @@ jobs:
           npm ci
           npm run setup-assets
           mkdir -p "$GITHUB_WORKSPACE/public/models"
-          npm run export -- --params "$GITHUB_WORKSPACE/scripts/body-model-params/male.json" --formats glb --out "$GITHUB_WORKSPACE/public/models"
-          npm run export -- --params "$GITHUB_WORKSPACE/scripts/body-model-params/female.json" --formats glb --out "$GITHUB_WORKSPACE/public/models"
+          for params in "$GITHUB_WORKSPACE"/scripts/body-model-params/*.json; do
+            npm run export -- --params "$params" --formats glb --out "$GITHUB_WORKSPACE/public/models"
+          done
 
       - name: Verify GYMBOW production build
         run: |
@@ -53,7 +54,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/models/gymbow-male.glb public/models/gymbow-female.glb
+          git add public/models/gymbow-*.glb
           if git diff --cached --quiet; then
             echo "Generated model files are unchanged."
           else
