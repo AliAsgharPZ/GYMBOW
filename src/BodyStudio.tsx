@@ -75,6 +75,7 @@ export default function BodyStudio() {
             showRotateControl={true}
             showZoomControls={true}
             className="gymbow-anatomy-viewer"
+            modelUrls={{ male: "/models/anatomy-male.glb", female: "/models/anatomy-female.glb" }}
           />
         </div>
         <div className="anatomy-selection">
