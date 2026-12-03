@@ -62,7 +62,7 @@ export default function BodyStudio() {
         </div>
         <div className="anatomy-viewer-shell">
           <AnatomyViewer
-            defaultSex={profile.presentation}
+            sex={profile.presentation}
             onSexChange={(sex: Presentation) => update('presentation', sex)}
             pins={pins}
             onStructureClick={(key, structure) => setSelected({ key, label: structure.label, category: structure.category, system: structure.system })}
