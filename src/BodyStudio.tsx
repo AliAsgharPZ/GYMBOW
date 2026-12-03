@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AnatomyViewer } from 'open-anatomy-3d-react';
 import 'open-anatomy-3d-react/styles.css';
-import { Ruler, Scale, UserRound, Info, Scan, Activity } from 'lucide-react';
+import { Ruler, Scale, UserRound, Info, Scan, Activity, RotateCcw } from 'lucide-react';
+import RiggedBodyViewer, { type RigBone, type JointRotation } from './RiggedBodyViewer';
 
 type Presentation = 'male' | 'female';
 type Build = 'slim' | 'average' | 'athletic' | 'muscular' | 'large' | 'unsure';
@@ -33,6 +34,10 @@ export default function BodyStudio() {
   const [profile, setProfile] = useState<Profile>(readProfile);
   const [selected, setSelected] = useState<SelectedStructure>(null);
   const [showJointPins, setShowJointPins] = useState(true);
+  const [viewMode, setViewMode] = useState<'rig' | 'anatomy'>('rig');
+  const [rigBones, setRigBones] = useState<RigBone[]>([]);
+  const [selectedBone, setSelectedBone] = useState('spine05');
+  const [jointRotation, setJointRotation] = useState<JointRotation>({ x: 0, y: 0, z: 0 });
   const age = Number(profile.age), height = Number(profile.height), weight = Number(profile.weight);
   const validMetrics = height > 0 && weight > 0 && Number.isFinite(height) && Number.isFinite(weight);
   const bmi = validMetrics ? weight / Math.pow(height / 100, 2) : null;
@@ -61,7 +66,34 @@ export default function BodyStudio() {
           <span><Scan size={15}/> FULL 3D ANATOMY ATLAS</span>
           <span>DRAG · ORBIT · SELECT · ZOOM</span>
         </div>
-        <div className="anatomy-viewer-shell">
+        <div className="body-model-mode-switch">
+          <button type="button" className={viewMode === 'rig' ? 'active' : ''} onClick={() => setViewMode('rig')}>RIGGED BODY</button>
+          <button type="button" className={viewMode === 'anatomy' ? 'active' : ''} onClick={() => setViewMode('anatomy')}>ANATOMY ATLAS</button>
+        </div>
+        {viewMode === 'rig' ? <>
+          <div className="body-viewer-top"><span><Scan size={15}/> FULL SKELETON · SKINNED MODEL</span><span>DRAG · ORBIT · SELECT JOINT</span></div>
+          <RiggedBodyViewer
+            modelUrl={profile.presentation === 'male' ? '/models/gymbow-male.glb' : '/models/gymbow-female.glb'}
+            selectedBone={selectedBone}
+            rotation={jointRotation}
+            onBones={setRigBones}
+            onLoadError={() => undefined}
+          />
+          <div className="rig-controls">
+            <div className="rig-controls-head"><span className="eyebrow">JOINT ARTICULATION</span><span>{rigBones.length || '—'} BONES DETECTED</span></div>
+            <label className="body-field">SELECT BONE / JOINT
+              <select value={selectedBone} onChange={event => { setSelectedBone(event.target.value); setJointRotation({ x: 0, y: 0, z: 0 }); }}>
+                {rigBones.map(bone => <option key={bone.name} value={bone.name}>{bone.category} · {bone.name}</option>)}
+              </select>
+            </label>
+            {(['x', 'y', 'z'] as const).map(axis => <label className="joint-axis-control" key={axis}>
+              <span>{axis.toUpperCase()} AXIS <b>{jointRotation[axis]}°</b></span>
+              <input type="range" min="-90" max="90" step="1" value={jointRotation[axis]} onChange={event => setJointRotation(current => ({ ...current, [axis]: Number(event.target.value) }))}/>
+            </label>)}
+            <button type="button" className="anatomy-clear" onClick={() => setJointRotation({ x: 0, y: 0, z: 0 })}><RotateCcw size={13}/> RESET JOINT</button>
+            <p className="rig-help">Each bone is independently selectable. The full rig includes finger, thumb, toe and facial bones; rotation controls apply to the selected bone relative to its bind pose.</p>
+          </div>
+        </> : <div className="anatomy-viewer-shell">
           <AnatomyViewer
             sex={profile.presentation}
             onSexChange={(sex: Presentation) => update('presentation', sex)}
@@ -77,7 +109,7 @@ export default function BodyStudio() {
             className="gymbow-anatomy-viewer"
             modelUrls={{ male: "/models/anatomy-male.glb", female: "/models/anatomy-female.glb" }}
           />
-        </div>
+        </div>}
         <div className="anatomy-selection">
           {selected ? <>
             <div className="anatomy-selection-icon"><Activity size={17}/></div>
@@ -135,7 +167,7 @@ export default function BodyStudio() {
         <div className="body-shape-options body-build-options">
           {(Object.keys(buildLabels) as Build[]).map(build => <button key={build} type="button" className={profile.build === build ? 'selected' : ''} onClick={() => update('build', build)}>{buildLabels[build]}</button>)}
         </div>
-        <div className="body-profile-note"><Ruler size={14}/><span>Body build is self-reported and stored separately from BMI. BMI does not estimate muscle mass or body-fat percentage. The anatomy atlas is a reference model and does not automatically reshape to your measurements.</span></div>
+        <div className="body-profile-note"><Ruler size={14}/><span>Body build is self-reported and stored separately from BMI. BMI does not estimate muscle mass or body-fat percentage. Body metrics are stored separately. The current rigged model is a standard athletic base; automatic profile-driven body morphing is not yet connected.</span></div>
       </aside>
     </div>
     <div className="anatomy-attribution">3D anatomy data: Open Anatomy 3D · Models adapted from BodyParts3D, HuBMAP Human Reference Atlas and MakeHuman · CC BY 4.0. For educational visualization only.</div>
