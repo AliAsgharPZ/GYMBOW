@@ -1,16 +1,16 @@
 {
-  "name": "gymbow-female",
+  "name": "gymbow-female-average",
   "gender": 0,
   "age": 0.5,
-  "muscle": 0.68,
-  "weight": 0.48,
-  "height": 0.52,
+  "muscle": 0.5,
+  "weight": 0.5,
+  "height": 0.5,
   "proportions": 0.75,
-  "breastSize": 0.5,
   "rig": "full",
   "faceBones": true,
   "restPose": "A",
   "animations": false,
   "detail": "medium",
-  "outfit": "female_sportsuit01"
+  "outfit": "female_sportsuit01",
+  "breastSize": 0.5
 }
