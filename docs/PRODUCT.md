@@ -5,7 +5,7 @@ A single athlete workspace for planning training, understanding movement, record
 
 ## Product areas
 
-1. **Athlete profile** — goals, body metrics, training age, equipment, constraints, preferences and measurement history.
+1. **Athlete profile & Body Studio** — goals, body metrics, training age, equipment, constraints, preferences and measurement history. The Body Studio renders a freely orbitable Three.js parametric 3D figure with male/female presentation, front/side/back camera presets, editable height/weight/age, BMI display and user-selected body build. BMI is not used as a body-fat estimate; under-18 users are not classified with adult BMI cutoffs.
 2. **Movement Lab** — 33-landmark MediaPipe Pose Landmarker Full capture from camera/video, face and limb landmarks, per-point confidence, relative depth, bilateral 2D joint-angle readouts, pose keyframes and JSON export. 3D reconstruction, calibrated multi-view capture and exercise-specific form scoring remain future work.
 3. **Training** — split builder, exercise prescription, sets/reps/load/RIR/RPE, rest timers, supersets, progressive overload, periodization, deloads, session logs and personal records.
 4. **Nutrition** — searchable food composition database, branded food labels, recipes, serving scaling, barcode capture, meal templates, calories, macros, micros, water and targets.
