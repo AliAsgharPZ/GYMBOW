@@ -1,0 +1,63 @@
+name: Build rigged body models
+
+on:
+  push:
+    branches:
+      - feat/3d-body-studio
+    paths:
+      - ".github/workflows/build-rigged-models.yml"
+      - "scripts/body-model-params/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rigged-body-models-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out GYMBOW
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Generate full MakeHuman-rigged GLB models
+        shell: bash
+        run: |
+          git clone --depth 1 https://github.com/TuriaArt/3d-gen-TU.git /tmp/ara3d
+          cd /tmp/ara3d
+          npm ci
+          npm run setup-assets
+          mkdir -p "$GITHUB_WORKSPACE/public/models"
+          npm run export -- --params "$GITHUB_WORKSPACE/scripts/body-model-params/male.json" --formats glb --out "$GITHUB_WORKSPACE/public/models"
+          npm run export -- --params "$GITHUB_WORKSPACE/scripts/body-model-params/female.json" --formats glb --out "$GITHUB_WORKSPACE/public/models"
+
+      - name: Verify GYMBOW production build
+        run: |
+          npm ci
+          npm run build
+
+      - name: Commit generated models
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/models/gymbow-male.glb public/models/gymbow-female.glb
+          if git diff --cached --quiet; then
+            echo "Generated model files are unchanged."
+          else
+            git commit -m "build: add offline rigged male and female body models"
+            git push origin "HEAD:${{ github.ref_name }}"
+          fi
