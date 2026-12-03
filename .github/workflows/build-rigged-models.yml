@@ -6,7 +6,6 @@ on:
       - feat/3d-body-studio
     paths:
       - ".github/workflows/build-rigged-models.yml"
-      - "scripts/body-model-params/**"
   workflow_dispatch:
 
 permissions:
