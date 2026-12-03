@@ -7,7 +7,8 @@ GYMBOW is an athlete workspace for training plans, movement analysis, nutrition,
 ## Experience
 
 - **Overview** — daily energy and protein, weekly consistency, upcoming sessions and performance snapshot.
-- **Movement Lab** — interactive 2D skeletal rig, draggable landmarks, joint-angle calculations, keyframe timeline, pose playback controls and motion JSON export.
+- **Movement Lab** — MediaPipe Pose Landmarker Full with 33 landmarks, camera/video capture, joint-angle projections, keyframes and motion JSON export.
+- **Body Studio** — interactive Three.js 3D body visualization with orbit rotation, zoom, front/side/back views, male/female presentation, editable height/weight/age, BMI display and self-selected body build.
 - **Training** — editable workout library, exercise prescriptions, session timer and completion tracking.
 - **Nutrition** — portion-scaled calorie and macro diary, searchable starter food composition list, adjustable targets and food logging.
 - **Recovery** — manual sleep sessions, sleep-duration target, hydration tracker and recovery checklist.
