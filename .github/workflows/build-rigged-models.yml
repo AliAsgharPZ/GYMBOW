@@ -13,7 +13,7 @@ permissions:
 
 concurrency:
   group: rigged-body-models-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   generate:
