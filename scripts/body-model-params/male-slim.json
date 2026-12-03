@@ -1,0 +1,15 @@
+{
+  "name": "gymbow-male-slim",
+  "gender": 1,
+  "age": 0.5,
+  "muscle": 0.32,
+  "weight": 0.22,
+  "height": 0.5,
+  "proportions": 0.75,
+  "rig": "full",
+  "faceBones": true,
+  "restPose": "A",
+  "animations": false,
+  "detail": "medium",
+  "outfit": "male_casualsuit01"
+}
