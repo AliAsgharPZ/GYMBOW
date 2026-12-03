@@ -13,12 +13,15 @@ type Props = {
   rotation: JointRotation;
   onBones: (bones: RigBone[]) => void;
   onLoadError: () => void;
+  heightScale: number;
 };
 
-function RiggedModel({ modelUrl, selectedBone, rotation, onBones }: Omit<Props, 'onLoadError'>) {
+function RiggedModel({ modelUrl, selectedBone, rotation, onBones, heightScale }: Omit<Props, 'onLoadError'>) {
   const { scene } = useGLTF(modelUrl);
   const model = useMemo(() => SkeletonUtils.clone(scene) as THREE.Group, [scene]);
   const bindRotations = useRef(new Map<string, THREE.Quaternion>());
+
+  useEffect(() => { model.scale.set(1, heightScale, 1); }, [model, heightScale]);
 
   useEffect(() => {
     const bones: RigBone[] = [];
@@ -62,7 +65,7 @@ function categoryForBone(name: string) {
   return 'Other / facial';
 }
 
-function Scene({ modelUrl, selectedBone, rotation, onBones }: Omit<Props, 'onLoadError'>) {
+function Scene({ modelUrl, selectedBone, rotation, onBones, heightScale }: Omit<Props, 'onLoadError'>) {
   const { camera } = useThree();
   useEffect(() => { camera.position.set(0, 1.0, 3.2); camera.lookAt(0, 0.9, 0); }, [camera]);
   return <>
@@ -70,7 +73,7 @@ function Scene({ modelUrl, selectedBone, rotation, onBones }: Omit<Props, 'onLoa
     <directionalLight position={[3, 5, 4]} intensity={2.2} />
     <directionalLight position={[-3, 2, -2]} intensity={0.75} />
     <Suspense fallback={null}>
-      <RiggedModel modelUrl={modelUrl} selectedBone={selectedBone} rotation={rotation} onBones={onBones} />
+      <RiggedModel modelUrl={modelUrl} selectedBone={selectedBone} rotation={rotation} onBones={onBones} heightScale={heightScale} />
     </Suspense>
     <OrbitControls makeDefault enableDamping minDistance={1.6} maxDistance={5.5} target={[0, 0.9, 0]} />
   </>;
