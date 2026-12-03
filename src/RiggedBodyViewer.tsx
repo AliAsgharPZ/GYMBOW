@@ -93,7 +93,7 @@ class ModelErrorBoundary extends Component<{ children: ReactNode; onError: () =>
 }
 
 export default function RiggedBodyViewer(props: Props) {
-  return <ModelErrorBoundary onError={props.onLoadError}>
+  return <ModelErrorBoundary key={props.modelUrl} onError={props.onLoadError}>
     <div className="rigged-body-canvas">
       <Canvas camera={{ position: [0, 1, 3.2], fov: 34 }} dpr={[1, 1.7]}>
         <Scene {...props} />
