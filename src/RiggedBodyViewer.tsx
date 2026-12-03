@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useRef } from 'react';
+import { Component, Suspense, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import { OrbitControls, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
@@ -76,16 +76,27 @@ function Scene({ modelUrl, selectedBone, rotation, onBones }: Omit<Props, 'onLoa
   </>;
 }
 
-class ModelErrorBoundary extends THREE.EventDispatcher {
-  // A tiny marker class is intentionally not used as a React boundary.
+class ModelErrorBoundary extends Component<{ children: ReactNode; onError: () => void }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch() { this.props.onError(); }
+  render() {
+    if (this.state.failed) return <div className="rig-model-unavailable">
+      <strong>Rigged body model is not available yet.</strong>
+      <span>The model-generation workflow must finish before this viewer can load.</span>
+    </div>;
+    return this.props.children;
+  }
 }
 
 export default function RiggedBodyViewer(props: Props) {
-  return <div className="rigged-body-canvas">
-    <Canvas camera={{ position: [0, 1, 3.2], fov: 34 }} dpr={[1, 1.7]}>
-      <Scene {...props} />
-    </Canvas>
-  </div>;
+  return <ModelErrorBoundary onError={props.onLoadError}>
+    <div className="rigged-body-canvas">
+      <Canvas camera={{ position: [0, 1, 3.2], fov: 34 }} dpr={[1, 1.7]}>
+        <Scene {...props} />
+      </Canvas>
+    </div>
+  </ModelErrorBoundary>;
 }
 
 export function boneGroupLabel(category: string) { return category; }
