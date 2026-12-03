@@ -1,10 +1,10 @@
 {
-  "name": "gymbow-male",
+  "name": "gymbow-male-average",
   "gender": 1,
   "age": 0.5,
-  "muscle": 0.72,
+  "muscle": 0.5,
   "weight": 0.5,
-  "height": 0.52,
+  "height": 0.5,
   "proportions": 0.75,
   "rig": "full",
   "faceBones": true,
