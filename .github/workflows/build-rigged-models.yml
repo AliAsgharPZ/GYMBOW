@@ -13,7 +13,7 @@ permissions:
 
 concurrency:
   group: rigged-body-models-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   generate:
@@ -58,5 +58,7 @@ jobs:
             echo "Generated model files are unchanged."
           else
             git commit -m "build: add offline rigged male and female body models"
+            git fetch origin "${{ github.ref_name }}"
+            git rebase "origin/${{ github.ref_name }}"
             git push origin "HEAD:${{ github.ref_name }}"
           fi
