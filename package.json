@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "tsc -b && vite build",
+    "build": "node scripts/copy-anatomy-assets.mjs && tsc -b && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "android:sync": "npm run build && cap sync android",
     "android:open": "cap open android"
@@ -20,7 +20,8 @@
     "lucide-react": "^0.468.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "three": "^0.181.2"
+    "three": "^0.181.2",
+    "open-anatomy-3d": "^0.1.0"
   },
   "devDependencies": {
     "@types/react": "^18.3.18",
