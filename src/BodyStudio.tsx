@@ -43,6 +43,8 @@ export default function BodyStudio() {
   const bmi = validMetrics ? weight / Math.pow(height / 100, 2) : null;
   const ageProvided = profile.age.trim().length > 0;
   const isAdult = age >= 18;
+  const bodyVariant = profile.build === 'unsure' ? 'average' : profile.build;
+  const heightScale = height > 0 ? Math.max(0.8, Math.min(1.2, height / (profile.presentation === 'male' ? 175 : 165))) : 1;
   const update = <K extends keyof Profile>(key: K, value: Profile[K]) => setProfile(current => ({ ...current, [key]: value }));
 
   useEffect(() => {
@@ -73,11 +75,12 @@ export default function BodyStudio() {
         {viewMode === 'rig' ? <>
           <div className="body-viewer-top"><span><Scan size={15}/> FULL SKELETON · SKINNED MODEL</span><span>DRAG · ORBIT · SELECT JOINT</span></div>
           <RiggedBodyViewer
-            modelUrl={profile.presentation === 'male' ? '/models/gymbow-male.glb' : '/models/gymbow-female.glb'}
+            modelUrl={`/models/gymbow-${profile.presentation}-${bodyVariant}.glb`}
             selectedBone={selectedBone}
             rotation={jointRotation}
             onBones={setRigBones}
             onLoadError={() => undefined}
+            heightScale={heightScale}
           />
           <div className="rig-controls">
             <div className="rig-controls-head"><span className="eyebrow">JOINT ARTICULATION</span><span>{rigBones.length || '—'} BONES DETECTED</span></div>
@@ -167,7 +170,7 @@ export default function BodyStudio() {
         <div className="body-shape-options body-build-options">
           {(Object.keys(buildLabels) as Build[]).map(build => <button key={build} type="button" className={profile.build === build ? 'selected' : ''} onClick={() => update('build', build)}>{buildLabels[build]}</button>)}
         </div>
-        <div className="body-profile-note"><Ruler size={14}/><span>Body build is self-reported and stored separately from BMI. BMI does not estimate muscle mass or body-fat percentage. Body metrics are stored separately. The current rigged model is a standard athletic base; automatic profile-driven body morphing is not yet connected.</span></div>
+        <div className="body-profile-note"><Ruler size={14}/><span>Body build is self-reported and stored separately from BMI. BMI does not estimate muscle mass or body-fat percentage. Body metrics are stored separately. The model switches between five generated body-build profiles for each anatomy type. Entered height scales the model proportionally; weight is shown as a metric and is not treated as a direct body-fat measurement.</span></div>
       </aside>
     </div>
     <div className="anatomy-attribution">3D anatomy data: Open Anatomy 3D · Models adapted from BodyParts3D, HuBMAP Human Reference Atlas and MakeHuman · CC BY 4.0. For educational visualization only.</div>
