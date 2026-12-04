@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnatomyViewer } from 'open-anatomy-3d-react';
 import 'open-anatomy-3d-react/styles.css';
 import { Ruler, Scale, UserRound, Info, Scan, Activity, RotateCcw } from 'lucide-react';
@@ -42,10 +42,16 @@ export default function BodyStudio() {
   const validMetrics = height > 0 && weight > 0 && Number.isFinite(height) && Number.isFinite(weight);
   const bmi = validMetrics ? weight / Math.pow(height / 100, 2) : null;
   const ageProvided = profile.age.trim().length > 0;
-  const isAdult = age >= 18;
+  const isAdult = age >= 20;
   const bodyVariant = profile.build === 'unsure' ? 'average' : profile.build;
   const heightScale = height > 0 ? Math.max(0.8, Math.min(1.2, height / (profile.presentation === 'male' ? 175 : 165))) : 1;
   const update = <K extends keyof Profile>(key: K, value: Profile[K]) => setProfile(current => ({ ...current, [key]: value }));
+  const handleBones = useCallback((bones: RigBone[]) => {
+    setRigBones(bones);
+    setSelectedBone(current => bones.some(bone => bone.name === current)
+      ? current
+      : bones.find(bone => /spine/i.test(bone.name))?.name ?? bones[0]?.name ?? '');
+  }, []);
 
   useEffect(() => {
     try { localStorage.setItem(storageKey, JSON.stringify(profile)); } catch { /* Storage may be unavailable in private mode. */ }
@@ -78,7 +84,7 @@ export default function BodyStudio() {
             modelUrl={`/models/gymbow-${profile.presentation}-${bodyVariant}.glb`}
             selectedBone={selectedBone}
             rotation={jointRotation}
-            onBones={setRigBones}
+            onBones={handleBones}
             onLoadError={() => undefined}
             heightScale={heightScale}
           />
