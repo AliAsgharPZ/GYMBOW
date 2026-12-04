@@ -1,18 +1,17 @@
-# GYMBOW
+# GYMBOW v0.1.0
 
 **Train with intention. Move with precision.**
 
-GYMBOW is an athlete workspace for training plans, movement analysis, nutrition, recovery and performance tracking.
+GYMBOW is a local-first athlete workspace for body exploration, manual movement editing, training, nutrition, recovery and progress tracking.
 
-## Experience
+## Included in v0.1.0
 
-- **Overview** — daily energy and protein, weekly consistency, upcoming sessions and performance snapshot.
-- **Movement Lab** — MediaPipe Pose Landmarker Full with 33 landmarks, camera/video capture, joint-angle projections, keyframes and motion JSON export.
-- **Body Studio** — interactive Three.js 3D body visualization with orbit rotation, zoom, front/side/back views, male/female presentation, editable height/weight/age, BMI display and self-selected body build.
-- **Training** — editable workout library, exercise prescriptions, session timer and completion tracking.
-- **Nutrition** — portion-scaled calorie and macro diary, searchable starter food composition list, adjustable targets and food logging.
-- **Recovery** — manual sleep sessions, sleep-duration target, hydration tracker and recovery checklist.
-- **Progress** — body-weight and goal inputs, performance snapshots and trend visualizations.
+- **Body Studio** — offline, locally bundled male and female 3D body models; five selectable body-build profiles per presentation; orbit, zoom and height scaling; individual skeletal-bone rotation controls; anatomical atlas with selectable structures and system layers.
+- **Movement Lab** — manual pose editor with draggable landmarks, joint-angle geometry, named keyframes and JSON export. Camera access, video upload and automatic pose detection are intentionally excluded.
+- **Training** — editable workout plans, exercise lists, session timer and completion logging.
+- **Nutrition** — portion-scaled calorie and macronutrient diary with editable targets.
+- **Recovery** — manual sleep sessions, hydration and recovery checklist.
+- **Progress** — body metrics and training summaries.
 
 ## Run locally
 
@@ -28,22 +27,23 @@ npm run build
 npm run preview
 ```
 
-## CI and releases
+Android:
 
-Every push to `main` runs the strict TypeScript check and Vite production build. Pushing a `v0.1` or `v0.1.*` tag runs the release workflow, rebuilds the app, packages the `dist/` output as a ZIP, and publishes a GitHub Release.
+```bash
+npm run android:sync
+npm run android:open
+```
+
+## Offline behavior
+
+3D body and anatomy assets are copied into the production bundle at build time and loaded from the app's local `/models` directory. No runtime model CDN is required. User-entered profile, training, nutrition and recovery data are stored locally in the current browser/app installation. First-time dependency installation and building require network access.
+
+## Accuracy and scope
+
+BMI is a screening calculation, not a body-fat estimate. For users under 20, interpretation requires age- and sex-specific growth references; adult BMI categories are not shown for minors. Body-build selection is self-reported and does not infer composition from weight. Movement Lab angles are 2D geometry only. Anatomy visuals are educational, not diagnostic. Food values are estimates and should be checked against package labels or verified data.
+
+Cloud sync, accounts, wearable imports, barcode scanning, validated coaching and inverse-kinematics/collision solving are not included in this release.
 
 ## Stack
 
-React 18 · TypeScript · Vite · Lucide · CSS · local-first browser persistence.
-
-## Product and engineering notes
-
-- [Product scope](docs/PRODUCT.md)
-- [Architecture](docs/ARCHITECTURE.md)
-- [Roadmap](docs/ROADMAP.md)
-
-## Accuracy and current limitations
-
-This repository is an actively developed foundation, not a clinically validated coaching system. Food composition entries are generic estimates; use package labels or a verified food-data source for exact values. The readiness score and sample chart are illustrative. Sleep tracking is manual until a supported health-data integration is connected. Movement Lab currently edits a 2D landmark rig; camera-based pose estimation, anatomical 3D reconstruction, calibrated motion capture and exercise-specific technique scoring are roadmap items. The app does not provide medical advice.
-
-User-entered data currently persists in the current browser via localStorage. Authentication, secure cloud sync, provider integrations and multi-device backup are not yet implemented.
+React 18 · TypeScript · Vite · Three.js · React Three Fiber · Capacitor · local-first browser persistence.
