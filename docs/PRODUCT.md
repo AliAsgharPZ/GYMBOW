@@ -1,20 +1,20 @@
-# GYMBOW — Product scope
+# GYMBOW v0.1.0 — Product scope
 
 ## Product promise
-A single athlete workspace for planning training, understanding movement, recording nutrition, tracking recovery and measuring progress. The interface follows the Nike-inspired system at getdesign.md: monochrome UI, editorial athletic photography, oversized condensed headlines, restrained surfaces and pill CTAs.
+A local-first athlete workspace for exploring the body, manually editing movement, planning training, recording nutrition and recovery, and tracking progress.
 
 ## Product areas
 
-1. **Athlete profile** — goals, body metrics, training age, equipment, constraints, preferences and measurement history.
-2. **Movement Lab** — 33-landmark MediaPipe Pose Landmarker Full capture from camera/video, face and limb landmarks, per-point confidence, relative depth, bilateral 2D joint-angle readouts, pose keyframes and JSON export. 3D reconstruction, calibrated multi-view capture and exercise-specific form scoring remain future work.
-3. **Training** — split builder, exercise prescription, sets/reps/load/RIR/RPE, rest timers, supersets, progressive overload, periodization, deloads, session logs and personal records.
-4. **Nutrition** — searchable food composition database, branded food labels, recipes, serving scaling, barcode capture, meal templates, calories, macros, micros, water and targets.
-5. **Recovery** — manual sleep log, wearable sleep import, HR/HRV/resting HR, readiness, fatigue, soreness and hydration.
-6. **Progress** — weight and circumference trends, photos, strength records, volume, adherence, nutrition and recovery correlations, exportable reports.
-7. **Platform** — localization (Persian RTL and English), accessibility, offline-first capture, secure accounts, sync, data export/deletion and integrations.
+1. **Body Studio** — offline male/female rigged 3D models with five generated body-build presets each; orbit and zoom; proportional height scaling; independent bone rotation controls for the available full rig, including finger and toe bones; separate anatomical atlas with selectable structures and layer isolation. The atlas and skinned rig are separate educational visualizations.
+2. **Athlete profile** — age, height, weight, sex-specific body presentation and self-selected body build. BMI is calculated from height and weight but is not used as a body-fat estimate; adult cutoffs are not applied to users under 20.
+3. **Movement Lab** — manual landmark editing, draggable joints, 2D joint-angle calculations, named keyframes and JSON export. No camera, video import, recording or MediaPipe.
+4. **Training** — workout templates, exercise prescriptions, session timer and completion records.
+5. **Nutrition** — portion-scaled food diary, calories, macros and configurable targets.
+6. **Recovery** — manual sleep log, hydration and recovery checklist.
+7. **Progress** — weight inputs, session summaries and visual trends, with illustrative data clearly distinguished from measurements.
 
 ## Accuracy boundaries
-The initial UI uses clearly labelled illustrative readiness and chart samples. Food values are generic estimates and should be replaced by verified provider data or package labels. A true motion coach requires validated anatomical models, calibrated camera input, pose-estimation inference and exercise-specific biomechanical rules. Sleep stages and HRV require supported sensor integrations. The app must never present estimates as measured facts or medical advice.
+Food composition values are generic estimates. The readiness score and sample trend charts are illustrative and must not be presented as measured data. Sleep is manually logged. BMI does not estimate body fat or muscle mass. The app does not provide medical advice.
 
-## Current vertical slice
-A responsive React app with persistent local food/workout/profile logs; editable training sessions and timer; macro scaling; manual sleep session and hydration; progress inputs; and an interactive 2D joint rig with draggable landmarks, angle readouts, keyframes and JSON export.
+## Platform boundary
+User data is stored locally in the current browser/app installation. Authentication, cloud sync, health platform imports, wearable data, barcode services and multi-device backup are outside v0.1.0.

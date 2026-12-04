@@ -1,39 +1,32 @@
-# Roadmap
+# GYMBOW v0.1.0 — Release status
 
-## Phase 1 — usable foundation
-- [x] Responsive Nike-inspired dashboard and navigation
-- [x] Local workout planner and session timer
-- [x] Food diary with portion-scaled macros
-- [x] Manual sleep session and hydration log
-- [x] Full-body 33-landmark pose estimation from camera/video
-- [x] Per-landmark confidence, relative depth and bilateral 2D joint angles
-- [x] Pose keyframe capture and JSON export
-- [x] Local persistence and CI build gate
+## Included in this release
+- [x] Responsive athlete dashboard and navigation
+- [x] Local workout plans, exercise lists, session timer and completion logging
+- [x] Portion-scaled food diary, calories and macronutrients
+- [x] Manual sleep sessions, hydration and recovery checklist
+- [x] Body profile with age-aware BMI presentation and self-selected body build
+- [x] Offline male/female rigged 3D models with five body-build presets each
+- [x] Orbit, zoom, height scaling and per-bone X/Y/Z articulation controls
+- [x] Educational anatomical atlas with selectable structures and system layers
+- [x] Camera-free manual movement editor, joint-angle geometry, keyframes and JSON export
+- [x] Local-first persistence and web/Android release pipeline
 
-## Phase 2 — reliable data
-- [ ] Account system, PostgreSQL API and encrypted sync
-- [ ] Athlete profile, measurements and goal configuration
-- [ ] Verified food database adapter, recipes and barcode scan
-- [ ] Exercise catalogue with reviewed instructions and media
-- [ ] Training progression, RIR/RPE, volume and PR analytics
-- [ ] CSV/JSON export and account deletion
+## Explicit limitations in v0.1.0
+- No camera, video upload, recording, MediaPipe or automatic pose estimation
+- No inverse kinematics, collision handling or anatomically constrained joint solver
+- Body build switches between five generated presets; continuous morph targets are not exposed
+- Readiness and sample trend visuals are illustrative, not sensor-derived measurements
+- Food composition data is a small generic estimate set
+- Sleep is manual; no wearable or health-platform integration
+- No accounts, cloud sync or multi-device backup
 
-## Phase 3 — movement intelligence
-- [ ] Anatomical 3D rig with selectable body regions
-- [ ] Multi-view camera calibration and 3D reconstruction
-- [ ] Temporal smoothing and multi-person tracking
-- [ ] Exercise-specific range-of-motion and technique checks
-- [ ] Keyframe interpolation, curves, camera tracks and clip comparison
-- [ ] Confidence-aware explainable feedback; no unsupported safety claims
-
-## Phase 4 — recovery ecosystem
-- [ ] Health Connect and Apple Health adapters
-- [ ] Wearable sleep, HR, HRV and resting HR imports
-- [ ] Transparent readiness and fatigue model
-- [ ] Coach/clinician sharing with granular consent
-
-## Phase 5 — platform quality
-- [ ] Persian/English localization and RTL
-- [ ] Offline-first sync and conflict handling
-- [ ] Accessibility audit, security review and privacy controls
-- [ ] Integration and end-to-end tests
+## Later work
+- [ ] Continuous body morphing and calibrated proportion controls
+- [ ] Inverse kinematics, joint limits and collision-aware articulation
+- [ ] Exercise catalogue with reviewed instructions and movement templates
+- [ ] Training progression, RIR/RPE, volume and personal-record analytics
+- [ ] Verified food database, recipes, barcode support and micronutrients
+- [ ] Health Connect / Apple Health / wearable integrations
+- [ ] Export/import and encrypted multi-device synchronization
+- [ ] Persian RTL localization and accessibility audit
