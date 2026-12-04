@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type PointerEvent } from 'react';
 import { Download, Plus, RefreshCw, RotateCcw, Trash2 } from 'lucide-react';
 
 type Point = { x: number; y: number };
@@ -23,7 +23,7 @@ const angle=(a:Point,b:Point,c:Point)=>{const u={x:a.x-b.x,y:a.y-b.y},v={x:c.x-b
 export default function MovementLab(){
  const [points,setPoints]=useState<Point[]>(initial),[selected,setSelected]=useState(8),[frames,setFrames]=useState<Frame[]>([]),[poseName,setPoseName]=useState('Custom pose');
  const [dragging,setDragging]=useState(false);
- const move=(event:React.PointerEvent<SVGSVGElement>)=>{if(!dragging)return;const rect=event.currentTarget.getBoundingClientRect();const x=(event.clientX-rect.left)/rect.width*500,y=(event.clientY-rect.top)/rect.height*500;setPoints(current=>current.map((p,i)=>i===selected?{x:Math.max(8,Math.min(492,x)),y:Math.max(8,Math.min(492,y))}:p))};
+ const move=(event:PointerEvent<SVGSVGElement>)=>{if(!dragging)return;const rect=event.currentTarget.getBoundingClientRect();const x=(event.clientX-rect.left)/rect.width*500,y=(event.clientY-rect.top)/rect.height*500;setPoints(current=>current.map((p,i)=>i===selected?{x:Math.max(8,Math.min(492,x)),y:Math.max(8,Math.min(492,y))}:p))};
  const saveFrame=()=>setFrames(current=>[...current,{name:poseName.trim()||`Pose ${current.length+1}`,points:points.map(p=>({...p})),createdAt:new Date().toISOString()}]);
  const loadPreset=(name:string)=>{const preset=presets.find(p=>p.name===name);if(preset){setPoints(preset.points.map(p=>({...p})));setPoseName(name)}};
  const exportFrames=()=>{const payload={schema:'gymbow-manual-pose-v1',coordinateSpace:'500x500 SVG canvas',inputMode:'manual-only',landmarks:labels,frames:frames.length?frames:[{name:poseName,points,createdAt:new Date().toISOString()}]};const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='gymbow-poses.json';a.click();URL.revokeObjectURL(url)};
