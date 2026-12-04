@@ -3,9 +3,9 @@ name: Release
 on:
   push:
     branches:
-      - release/v0.1
+      - release/v0.1.0
     tags:
-      - "v0.1"
+      - "v0.1.0"
   workflow_dispatch:
 
 permissions:
@@ -17,56 +17,46 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
+        with:
+          fetch-depth: 0
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
-
+          cache: npm
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
-
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
-
       - name: Install dependencies
-        run: npm install
-
+        run: npm install --no-audit --no-fund
       - name: Build web application
         run: npm run build
-
       - name: Generate Android project
         run: npx cap add android
-
-      - name: Configure Android camera permission
-        run: node scripts/patch-android-manifest.mjs
-
       - name: Sync Capacitor assets
         run: npx cap sync android
-
       - name: Build Android APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
-
       - name: Package web build
         run: |
           cd dist
-          zip -r ../GYMBOW-web-v0.1.zip .
-
+          zip -r ../GYMBOW-web-v0.1.0.zip .
       - name: Publish web and Android builds
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1
+          tag_name: v0.1.0
           target_commitish: ${{ github.sha }}
-          name: GYMBOW v0.1
+          name: GYMBOW v0.1.0
           generate_release_notes: true
           make_latest: true
           overwrite_files: true
           files: |
-            GYMBOW-web-v0.1.zip
+            GYMBOW-web-v0.1.0.zip
             android/app/build/outputs/apk/debug/app-debug.apk
