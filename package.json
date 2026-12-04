@@ -11,7 +11,6 @@
     "android:open": "cap open android"
   },
   "dependencies": {
-    "@mediapipe/tasks-vision": "^0.10.22",
     "@capacitor/core": "^8.6.2",
     "@capacitor/android": "^8.6.2",
     "@react-three/drei": "^9.122.0",
