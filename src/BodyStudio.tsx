@@ -220,6 +220,6 @@ export default function BodyStudio() {
         <div className="body-profile-note"><Ruler size={14}/><span>Body build is self-reported and stored separately from BMI. BMI does not estimate muscle mass or body-fat percentage. Body metrics are stored separately. The model switches between five generated body-build profiles for each anatomy type. Entered height scales the model proportionally; weight is shown as a metric and is not treated as a direct body-fat measurement.</span></div>
       </aside>
     </div>
-    <div className="anatomy-attribution">3D anatomy data: Open Anatomy 3D · Models adapted from BodyParts3D, HuBMAP Human Reference Atlas and MakeHuman · CC BY 4.0. For educational visualization only.</div>
+    <div className="anatomy-attribution">Anatomy: BodyParts3D © The Database Center for Life Science (CC BY 4.0); female organs: Human Reference Atlas 3D Reference Organs, HuBMAP (CC BY 4.0); female body: MakeHuman (CC0). Modified by open-anatomy-3d (github.com/MervinR07/open-anatomy-3d), CC BY 4.0 — creativecommons.org/licenses/by/4.0. Models copied unmodified. For educational visualization only.</div>
   </section>;
 }

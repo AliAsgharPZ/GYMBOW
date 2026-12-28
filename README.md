@@ -47,3 +47,16 @@ Cloud sync, accounts, wearable imports, barcode scanning, validated coaching and
 ## Stack
 
 React 18 · TypeScript · Vite · Three.js · React Three Fiber · Capacitor · local-first browser persistence.
+
+## Licensing and attribution
+
+GYMBOW currently declares no project licence (no `LICENSE` file;
+`package.json` is `"private": true`), so its own code and assets are
+not licensed for reuse until the owner adds one. Third-party
+material and required attribution are recorded in
+[NOTICE.md](NOTICE.md). In particular, the anatomy models
+(`anatomy-male.glb`, `anatomy-female.glb`) are CC BY 4.0, are not
+committed to this repo, and are copied unmodified at build time
+from the `open-anatomy-3d` package by
+`scripts/copy-anatomy-assets.mjs`; builds that ship them must keep
+the credit in NOTICE.md (also shown in Body Studio).
