@@ -5,18 +5,20 @@ import * as THREE from 'three';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 
 export type RigBone = { name: string; category: string };
-export type JointRotation = { x: number; y: number; z: number };
+export type { JointRotation, Pose } from './pose';
+import type { Pose } from './pose';
 
 type Props = {
   modelUrl: string;
   selectedBone: string;
-  rotation: JointRotation;
+  /** Full multi-joint pose: every entry stays applied to the rig. */
+  pose: Pose;
   onBones: (bones: RigBone[]) => void;
   onLoadError: () => void;
   heightScale: number;
 };
 
-function RiggedModel({ modelUrl, selectedBone, rotation, onBones, heightScale }: Omit<Props, 'onLoadError'>) {
+function RiggedModel({ modelUrl, pose, onBones, heightScale }: Omit<Props, 'onLoadError'>) {
   const { scene } = useGLTF(modelUrl);
   const model = useMemo(() => SkeletonUtils.clone(scene) as THREE.Group, [scene]);
   const bindRotations = useRef(new Map<string, THREE.Quaternion>());
@@ -38,19 +40,30 @@ function RiggedModel({ modelUrl, selectedBone, rotation, onBones, heightScale }:
     onBones(bones);
   }, [model, onBones]);
 
+  // Apply the whole pose: reset every bone to its bind rotation, then
+  // apply each posed joint, so switching selection or removing a joint
+  // never leaves stale rotations and other joints are never reset.
   useEffect(() => {
-    const bone = model.getObjectByName(selectedBone) as THREE.Bone | undefined;
-    const bind = bindRotations.current.get(selectedBone);
-    if (!bone || !bind) return;
-    const delta = new THREE.Quaternion().setFromEuler(new THREE.Euler(
-      THREE.MathUtils.degToRad(rotation.x),
-      THREE.MathUtils.degToRad(rotation.y),
-      THREE.MathUtils.degToRad(rotation.z),
-      'XYZ',
-    ));
-    bone.quaternion.copy(bind).multiply(delta);
-    bone.updateMatrixWorld(true);
-  }, [model, selectedBone, rotation]);
+    model.traverse((node) => {
+      if (!(node as THREE.Bone).isBone) return;
+      const bone = node as THREE.Bone;
+      const bind = bindRotations.current.get(bone.name);
+      if (!bind) return;
+      const rotation = pose[bone.name];
+      if (!rotation) {
+        bone.quaternion.copy(bind);
+        return;
+      }
+      const delta = new THREE.Quaternion().setFromEuler(new THREE.Euler(
+        THREE.MathUtils.degToRad(rotation.x),
+        THREE.MathUtils.degToRad(rotation.y),
+        THREE.MathUtils.degToRad(rotation.z),
+        'XYZ',
+      ));
+      bone.quaternion.copy(bind).multiply(delta);
+    });
+    model.updateMatrixWorld(true);
+  }, [model, pose]);
 
   return <primitive object={model} />;
 }
@@ -65,7 +78,7 @@ function categoryForBone(name: string) {
   return 'Other / facial';
 }
 
-function Scene({ modelUrl, selectedBone, rotation, onBones, heightScale }: Omit<Props, 'onLoadError'>) {
+function Scene({ modelUrl, selectedBone, pose, onBones, heightScale }: Omit<Props, 'onLoadError'>) {
   const { camera } = useThree();
   useEffect(() => { camera.position.set(0, 1.0, 3.2); camera.lookAt(0, 0.9, 0); }, [camera]);
   return <>
@@ -73,7 +86,7 @@ function Scene({ modelUrl, selectedBone, rotation, onBones, heightScale }: Omit<
     <directionalLight position={[3, 5, 4]} intensity={2.2} />
     <directionalLight position={[-3, 2, -2]} intensity={0.75} />
     <Suspense fallback={null}>
-      <RiggedModel modelUrl={modelUrl} selectedBone={selectedBone} rotation={rotation} onBones={onBones} heightScale={heightScale} />
+      <RiggedModel modelUrl={modelUrl} selectedBone={selectedBone} pose={pose} onBones={onBones} heightScale={heightScale} />
     </Suspense>
     <OrbitControls makeDefault enableDamping minDistance={1.6} maxDistance={5.5} target={[0, 0.9, 0]} />
   </>;

@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnatomyViewer } from 'open-anatomy-3d-react';
 import 'open-anatomy-3d-react/styles.css';
-import { Ruler, Scale, UserRound, Info, Scan, Activity, RotateCcw } from 'lucide-react';
-import RiggedBodyViewer, { type RigBone, type JointRotation } from './RiggedBodyViewer';
+import { Ruler, Scale, UserRound, Info, Scan, Activity, RotateCcw, Save, Download, Upload } from 'lucide-react';
+import RiggedBodyViewer, { type RigBone } from './RiggedBodyViewer';
+import {
+  jointCategoryForBone, loadPose, parsePose, resetJoint, romForBone,
+  rotationFor, savePose, serializePose, setJointAxis, type Pose,
+} from './pose';
 
 type Presentation = 'male' | 'female';
 type Build = 'slim' | 'average' | 'athletic' | 'muscular' | 'large' | 'unsure';
@@ -37,7 +41,11 @@ export default function BodyStudio() {
   const [viewMode, setViewMode] = useState<'rig' | 'anatomy'>('rig');
   const [rigBones, setRigBones] = useState<RigBone[]>([]);
   const [selectedBone, setSelectedBone] = useState('spine05');
-  const [jointRotation, setJointRotation] = useState<JointRotation>({ x: 0, y: 0, z: 0 });
+  // Multi-joint pose: a map of bone -> rotation, restored from
+  // localStorage and saved on every change. Selecting another bone
+  // never resets joints already posed.
+  const [pose, setPose] = useState<Pose>(() => loadPose(localStorage));
+  const [poseNotice, setPoseNotice] = useState('');
   const age = Number(profile.age), height = Number(profile.height), weight = Number(profile.weight);
   const validMetrics = height > 0 && weight > 0 && Number.isFinite(height) && Number.isFinite(weight);
   const bmi = validMetrics ? weight / Math.pow(height / 100, 2) : null;
@@ -56,6 +64,30 @@ export default function BodyStudio() {
   useEffect(() => {
     try { localStorage.setItem(storageKey, JSON.stringify(profile)); } catch { /* Storage may be unavailable in private mode. */ }
   }, [profile]);
+
+  useEffect(() => { savePose(localStorage, pose); }, [pose]);
+
+  const jointRotation = rotationFor(pose, selectedBone);
+  const jointRom = romForBone(selectedBone);
+  const posedCount = Object.keys(pose).length;
+  const exportPose = () => {
+    const blob = new Blob([serializePose(pose)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'gymbow-pose.json';
+    link.click();
+    URL.revokeObjectURL(url);
+    setPoseNotice('Pose exported as gymbow-pose.json');
+  };
+  const importPose = async (file: File | undefined) => {
+    if (!file) return;
+    const imported = parsePose(await file.text());
+    setPose(imported);
+    setPoseNotice(Object.keys(imported).length
+      ? `Imported pose with ${Object.keys(imported).length} posed joint(s)`
+      : 'No valid pose found in that file');
+  };
 
   const pins = useMemo(() => showJointPins ? joints.map(joint => ({
     key: joint.key, title: joint.title, items: ['Major joint landmark · educational reference'],
@@ -83,24 +115,33 @@ export default function BodyStudio() {
           <RiggedBodyViewer
             modelUrl={`/models/gymbow-${profile.presentation}-${bodyVariant}.glb`}
             selectedBone={selectedBone}
-            rotation={jointRotation}
+            pose={pose}
             onBones={handleBones}
             onLoadError={() => undefined}
             heightScale={heightScale}
           />
           <div className="rig-controls">
-            <div className="rig-controls-head"><span className="eyebrow">JOINT ARTICULATION</span><span>{rigBones.length || '—'} BONES DETECTED</span></div>
+            <div className="rig-controls-head"><span className="eyebrow">JOINT ARTICULATION</span><span>{rigBones.length || '—'} BONES · {posedCount} POSED</span></div>
             <label className="body-field">SELECT BONE / JOINT
-              <select value={selectedBone} onChange={event => { setSelectedBone(event.target.value); setJointRotation({ x: 0, y: 0, z: 0 }); }}>
+              <select value={selectedBone} onChange={event => setSelectedBone(event.target.value)}>
                 {rigBones.map(bone => <option key={bone.name} value={bone.name}>{bone.category} · {bone.name}</option>)}
               </select>
             </label>
             {(['x', 'y', 'z'] as const).map(axis => <label className="joint-axis-control" key={axis}>
-              <span>{axis.toUpperCase()} AXIS <b>{jointRotation[axis]}°</b></span>
-              <input type="range" min="-90" max="90" step="1" value={jointRotation[axis]} onChange={event => setJointRotation(current => ({ ...current, [axis]: Number(event.target.value) }))}/>
+              <span>{axis.toUpperCase()} AXIS <b>{jointRotation[axis]}°</b> <small>ROM {jointRom[axis].min}°…{jointRom[axis].max}°</small></span>
+              <input type="range" min={jointRom[axis].min} max={jointRom[axis].max} step="1" value={jointRotation[axis]} onChange={event => setPose(current => setJointAxis(current, selectedBone, axis, Number(event.target.value)))}/>
             </label>)}
-            <button type="button" className="anatomy-clear" onClick={() => setJointRotation({ x: 0, y: 0, z: 0 })}><RotateCcw size={13}/> RESET JOINT</button>
-            <p className="rig-help">Each bone is independently selectable. The full rig includes finger, thumb, toe and facial bones; rotation controls apply to the selected bone relative to its bind pose.</p>
+            <div className="pose-actions">
+              <button type="button" className="anatomy-clear" onClick={() => setPose(current => resetJoint(current, selectedBone))}><RotateCcw size={13}/> RESET JOINT</button>
+              <button type="button" className="anatomy-clear" onClick={() => { setPose({}); setPoseNotice('Pose cleared'); }}><RotateCcw size={13}/> RESET POSE</button>
+              <button type="button" className="anatomy-clear" onClick={() => { savePose(localStorage, pose); setPoseNotice('Pose saved'); }}><Save size={13}/> SAVE POSE</button>
+              <button type="button" className="anatomy-clear" onClick={exportPose}><Download size={13}/> EXPORT JSON</button>
+              <label className="anatomy-clear pose-import"><Upload size={13}/> IMPORT JSON
+                <input type="file" accept="application/json,.json" hidden onChange={event => { void importPose(event.target.files?.[0]); event.target.value = ''; }}/>
+              </label>
+            </div>
+            {poseNotice && <p className="rig-help" role="status">{poseNotice}</p>}
+            <p className="rig-help">Multi-joint pose: every posed joint ({jointCategoryForBone(selectedBone)} ROM shown for the selected bone) stays applied when you select another bone. The pose is saved automatically and restored on reload; export/import shares it as JSON. Sliders are clamped to each joint's anatomical range of motion.</p>
           </div>
         </> : <div className="anatomy-viewer-shell">
           <AnatomyViewer

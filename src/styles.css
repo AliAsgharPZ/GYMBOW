@@ -90,3 +90,5 @@
 @media(max-width:900px){.rigged-body-canvas{height:390px}.body-model-mode-switch button{padding:9px 11px}}
 
 .rig-model-unavailable{height:480px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:24px;text-align:center;background:#f8f8f8;border:1px solid var(--line);color:#333}.rig-model-unavailable strong{font-size:13px}.rig-model-unavailable span{font-size:10px;color:#888;line-height:1.6}
+
+.pose-actions{display:flex;flex-wrap:wrap;gap:8px}.pose-actions .anatomy-clear{display:flex;align-items:center;gap:7px;cursor:pointer}.joint-axis-control small{color:#aaa;font-weight:600}
