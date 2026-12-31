@@ -4,7 +4,7 @@ import 'open-anatomy-3d-react/styles.css';
 import { Ruler, Scale, UserRound, Info, Scan, Activity, RotateCcw, Save, Download, Upload } from 'lucide-react';
 import RiggedBodyViewer, { type RigBone } from './RiggedBodyViewer';
 import {
-  jointCategoryForBone, loadPose, parsePose, resetJoint, romForBone,
+  jointCategoryForBone, loadPose, parsePoseImport, resetJoint, romForBone,
   rotationFor, savePose, serializePose, setJointAxis, type Pose,
 } from './pose';
 
@@ -14,6 +14,11 @@ type Profile = { presentation: Presentation; age: string; height: string; weight
 type SelectedStructure = { key: string; label: string; category: string; system: string } | null;
 
 const storageKey = 'gymbow:body-profile';
+// Accessing localStorage itself can throw (blocked cookies/private mode),
+// before loadPose/savePose get a chance to catch it.
+const browserStorage = (): Storage | undefined => {
+  try { return localStorage; } catch { return undefined; }
+};
 const defaults: Profile = { presentation: 'male', age: '', height: '', weight: '', build: 'unsure' };
 const readProfile = (): Profile => {
   try {
@@ -44,7 +49,7 @@ export default function BodyStudio() {
   // Multi-joint pose: a map of bone -> rotation, restored from
   // localStorage and saved on every change. Selecting another bone
   // never resets joints already posed.
-  const [pose, setPose] = useState<Pose>(() => loadPose(localStorage));
+  const [pose, setPose] = useState<Pose>(() => loadPose(browserStorage()));
   const [poseNotice, setPoseNotice] = useState('');
   const age = Number(profile.age), height = Number(profile.height), weight = Number(profile.weight);
   const validMetrics = height > 0 && weight > 0 && Number.isFinite(height) && Number.isFinite(weight);
@@ -65,7 +70,7 @@ export default function BodyStudio() {
     try { localStorage.setItem(storageKey, JSON.stringify(profile)); } catch { /* Storage may be unavailable in private mode. */ }
   }, [profile]);
 
-  useEffect(() => { savePose(localStorage, pose); }, [pose]);
+  useEffect(() => { savePose(browserStorage(), pose); }, [pose]);
 
   const jointRotation = rotationFor(pose, selectedBone);
   const jointRom = romForBone(selectedBone);
@@ -82,11 +87,20 @@ export default function BodyStudio() {
   };
   const importPose = async (file: File | undefined) => {
     if (!file) return;
-    const imported = parsePose(await file.text());
+    // Filter against the rig's bones once they are known; an invalid
+    // file (null) must never clear the current pose or its auto-save.
+    const imported = parsePoseImport(
+      await file.text(),
+      rigBones.length ? rigBones.map(bone => bone.name) : undefined,
+    );
+    if (imported === null) {
+      setPoseNotice('No valid pose found in that file; current pose kept');
+      return;
+    }
     setPose(imported);
     setPoseNotice(Object.keys(imported).length
       ? `Imported pose with ${Object.keys(imported).length} posed joint(s)`
-      : 'No valid pose found in that file');
+      : 'Imported empty pose');
   };
 
   const pins = useMemo(() => showJointPins ? joints.map(joint => ({
@@ -134,7 +148,7 @@ export default function BodyStudio() {
             <div className="pose-actions">
               <button type="button" className="anatomy-clear" onClick={() => setPose(current => resetJoint(current, selectedBone))}><RotateCcw size={13}/> RESET JOINT</button>
               <button type="button" className="anatomy-clear" onClick={() => { setPose({}); setPoseNotice('Pose cleared'); }}><RotateCcw size={13}/> RESET POSE</button>
-              <button type="button" className="anatomy-clear" onClick={() => { savePose(localStorage, pose); setPoseNotice('Pose saved'); }}><Save size={13}/> SAVE POSE</button>
+              <button type="button" className="anatomy-clear" onClick={() => { savePose(browserStorage(), pose); setPoseNotice('Pose saved'); }}><Save size={13}/> SAVE POSE</button>
               <button type="button" className="anatomy-clear" onClick={exportPose}><Download size={13}/> EXPORT JSON</button>
               <label className="anatomy-clear pose-import"><Upload size={13}/> IMPORT JSON
                 <input type="file" accept="application/json,.json" hidden onChange={event => { void importPose(event.target.files?.[0]); event.target.value = ''; }}/>

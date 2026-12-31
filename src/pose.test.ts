@@ -5,6 +5,7 @@ import {
   jointCategoryForBone,
   loadPose,
   parsePose,
+  parsePoseImport,
   resetJoint,
   romForBone,
   rotationFor,
@@ -95,4 +96,23 @@ test('parsePose rejects garbage and clamps hand-edited values', () => {
     },
   }));
   assert.deepEqual(pose, { 'lowerarm01.L': { x: -150, y: 0, z: 10 } });
+
+  // Invalid imports are null (caller keeps the current pose), while a
+  // valid empty pose is {} and may legitimately clear it.
+  assert.equal(parsePoseImport('not json'), null);
+  assert.equal(parsePoseImport('{"version": 2, "joints": {}}'), null);
+  assert.equal(parsePoseImport('{"joints": {}}'), null);
+  assert.equal(parsePoseImport('{"version": 1, "joints": {"neck01": "nope"}}'), null);
+  assert.deepEqual(parsePoseImport('{"version": 1, "joints": {}}'), {});
+  // Unknown bones are filtered against the rig; a file with only
+  // unknown bones is invalid, not an empty pose.
+  const known = ['spine03', 'neck01'];
+  assert.deepEqual(
+    parsePoseImport('{"version": 1, "joints": {"spine03": {"x": 10}, "nope": {"x": 10}}}', known),
+    { spine03: { x: 10, y: 0, z: 0 } },
+  );
+  assert.equal(
+    parsePoseImport('{"version": 1, "joints": {"nope": {"x": 10}}}', known),
+    null,
+  );
 });

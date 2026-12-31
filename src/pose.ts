@@ -125,34 +125,63 @@ export function serializePose(pose: Pose): string {
 }
 
 /**
- * Parse a saved/exported pose. Unknown shapes are rejected (empty pose),
+ * Parse an imported pose file, distinguishing "invalid" from a valid
+ * empty pose: returns null for corrupt JSON, unknown wrapper versions,
+ * non-object joints, or a file whose entries are all unusable / not in
+ * the rig (when `knownBones` is given), so callers can preserve the
+ * current pose instead of clearing it. A valid empty pose returns {}.
+ * Non-numeric axes are dropped and every value is clamped to the
+ * bone's ROM so a hand-edited file cannot break anatomical limits.
+ */
+export function parsePoseImport(
+  raw: string | null | undefined,
+  knownBones?: Iterable<string>,
+): Pose | null {
+  if (!raw) return null;
+  let data: unknown;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+  let joints: unknown = data;
+  if ('joints' in data || 'version' in data) {
+    // Wrapped format: only version 1 is understood.
+    if ((data as { version?: unknown }).version !== 1) return null;
+    joints = (data as { joints?: unknown }).joints;
+  }
+  if (!joints || typeof joints !== 'object' || Array.isArray(joints)) return null;
+  const known = knownBones ? new Set(knownBones) : null;
+  const entries = Object.entries(joints as Record<string, unknown>);
+  const pose: Pose = {};
+  let usable = 0;
+  for (const [bone, value] of entries) {
+    if (known && !known.has(bone)) continue;
+    if (!value || typeof value !== 'object' || Array.isArray(value)) continue;
+    const v = value as Partial<Record<Axis, unknown>>;
+    if (!(['x', 'y', 'z'] as const).some(axis => typeof v[axis] === 'number')) continue;
+    usable += 1;
+    const rotation = clampRotation(bone, {
+      x: typeof v.x === 'number' ? v.x : 0,
+      y: typeof v.y === 'number' ? v.y : 0,
+      z: typeof v.z === 'number' ? v.z : 0,
+    });
+    if (!isZero(rotation)) pose[bone] = rotation;
+  }
+  // Entries existed but none were usable (garbage values or bones that
+  // are not in this rig): invalid file, not a valid empty pose.
+  if (entries.length > 0 && usable === 0) return null;
+  return pose;
+}
+
+/**
+ * Parse a saved pose. Unknown shapes are rejected (empty pose),
  * non-numeric axes are dropped, and every value is clamped to the
  * bone's ROM so a hand-edited file cannot break anatomical limits.
  */
 export function parsePose(raw: string | null | undefined): Pose {
-  if (!raw) return {};
-  try {
-    const data: unknown = JSON.parse(raw);
-    const joints =
-      data && typeof data === 'object' && 'joints' in data
-        ? (data as { joints: unknown }).joints
-        : data;
-    if (!joints || typeof joints !== 'object' || Array.isArray(joints)) return {};
-    const pose: Pose = {};
-    for (const [bone, value] of Object.entries(joints as Record<string, unknown>)) {
-      if (!value || typeof value !== 'object') continue;
-      const v = value as Partial<Record<Axis, unknown>>;
-      const rotation = clampRotation(bone, {
-        x: typeof v.x === 'number' ? v.x : 0,
-        y: typeof v.y === 'number' ? v.y : 0,
-        z: typeof v.z === 'number' ? v.z : 0,
-      });
-      if (!isZero(rotation)) pose[bone] = rotation;
-    }
-    return pose;
-  } catch {
-    return {};
-  }
+  return parsePoseImport(raw) ?? {};
 }
 
 export function loadPose(storage: Pick<Storage, 'getItem'> | undefined): Pose {
